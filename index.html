@@ -1,0 +1,566 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="Sruthi - systems engineer, FOSS gremlin, final year BITS Pilani Hyderabad">
+<title>Sruthi</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=Syne:wght@400;700;800&family=DM+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+:root{
+  -ink:#0d0a14;-ink2:#1a1424;-ink3:#241d33;-panel:#18132a;
+  -hot:#ff2d78;-hot2:#ff6baa;-acid:#b8ff00;-acid2:#d4ff4d;
+  -purple:#c084fc;-purple2:#a855f7;-cream:#fff4e6;-sky:#7dd3fc;
+  -gold:#fbbf24;-body:#d4bfff;-muted:#7c6fa0;-border:#3d2f5e;
+  -mono:'DM Mono',monospace;-syne:'Syne',sans-serif;-grotesk:'Space Grotesk',sans-serif;
+}
+html{scroll-behavior:smooth;}
+body{background:var(--ink);color:var(--body);font-family:var(--grotesk);font-size:15px;line-height:1.7;overflow-x:hidden;}
+body::before{content:'';position:fixed;inset:0;background-image:radial-gradient(circle,rgba(255,45,120,0.07) 1px,transparent 1px);background-size:24px 24px;pointer-events:none;z-index:0;}
+
+.wrap{max-width:800px;margin:0 auto;padding:0 28px;position:relative;z-index:1;}
+
+/* critters */
+.critter-lane{position:fixed;bottom:0;left:0;right:0;height:52px;pointer-events:none;z-index:100;overflow:hidden;}
+.critter{position:absolute;bottom:8px;font-size:24px;animation:waddle linear infinite;pointer-events:auto;cursor:pointer;filter:drop-shadow(0 0 6px rgba(255,45,120,0.5));user-select:none;}
+@keyframes waddle{
+  0%{left:-80px;transform:scaleX(1) translateY(0);}
+  25%{transform:scaleX(1) translateY(-3px);}
+  50%{transform:scaleX(1) translateY(0);}
+  75%{transform:scaleX(1) translateY(-3px);}
+  49.9%{left:calc(100vw + 80px);transform:scaleX(1);}
+  50.1%{left:calc(100vw + 80px);transform:scaleX(-1);}
+  100%{left:-80px;transform:scaleX(-1) translateY(0);}
+}
+.critter:nth-child(1){animation-duration:26s;animation-delay:0s;font-size:26px;bottom:6px;}
+.critter:nth-child(2){animation-duration:38s;animation-delay:-15s;font-size:20px;bottom:10px;}
+.critter:nth-child(3){animation-duration:20s;animation-delay:-8s;font-size:22px;bottom:4px;}
+.critter:nth-child(4){animation-duration:44s;animation-delay:-30s;font-size:17px;bottom:12px;}
+.critter:hover{filter:drop-shadow(0 0 12px #ff2d78) drop-shadow(0 0 24px #b8ff00);}
+
+/* floaties */
+.floaties{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden;}
+.bit{position:absolute;font-size:14px;opacity:0;animation:bit-float ease-in-out infinite;}
+@keyframes bit-float{0%{opacity:0;transform:translateY(20px) rotate(-10deg) scale(0.7);}20%{opacity:0.5;}80%{opacity:0.5;}100%{opacity:0;transform:translateY(-40px) rotate(15deg) scale(1.1);}}
+
+/* header */
+header{padding:80px 0 60px;position:relative;}
+.ghost-name{position:absolute;top:74px;left:25px;font-family:var(--syne);font-size:clamp(38px,8vw,68px);font-weight:800;color:transparent;-webkit-text-stroke:1px rgba(255,45,120,0.18);letter-spacing:-0.02em;line-height:1;pointer-events:none;user-select:none;transform:translate(4px,4px);white-space:nowrap;}
+h1{font-family:var(--syne);font-size:clamp(38px,8vw,68px);font-weight:800;color:#fff;letter-spacing:-0.02em;line-height:1;position:relative;display:inline-block;margin-bottom:4px;}
+h1 span.hi{color:var(--hot);position:relative;}
+h1 span.hi::after{content:'';position:absolute;left:0;bottom:-3px;width:100%;height:3px;background:var(--acid);border-radius:2px;}
+.sub-name{font-family:var(--mono);font-size:12px;color:var(--muted);letter-spacing:0.08em;margin-bottom:20px;display:block;padding-left:2px;}
+
+/* about box */
+.about-wrap{position:relative;margin:28px 0 32px;}
+.about-wrap::before{content:'';position:absolute;inset:0;border:2px solid var(--hot);border-radius:4px;transform:translate(5px,5px);opacity:0.35;}
+.about-box{background:var(--panel);border:2px solid var(--hot);border-radius:4px;padding:22px 26px;position:relative;}
+.about-box::before{content:'✦ about.txt';position:absolute;top:-11px;left:14px;background:var(--ink);padding:0 8px;font-family:var(--mono);font-size:11px;color:var(--hot);letter-spacing:0.1em;}
+.about-box p{font-size:14.5px;color:var(--body);line-height:1.8;margin-bottom:12px;}
+.about-box p:last-child{margin-bottom:0;}
+.about-box em{font-style:normal;color:var(--acid);font-weight:600;}
+.about-box strong{color:var(--hot2);font-weight:600;}
+
+/* links */
+.links{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:28px;}
+.links a{font-family:var(--mono);font-size:11.5px;color:var(--body);text-decoration:none;border:1.5px solid var(--border);background:var(--panel);padding:6px 14px;border-radius:2px;transition:all 0.15s;display:flex;align-items:center;gap:7px;letter-spacing:0.04em;}
+.links a:hover{border-color:var(--hot);color:var(--hot);background:rgba(255,45,120,0.08);transform:translate(-2px,-2px);box-shadow:3px 3px 0 var(--hot);}
+.links a svg{width:13px;height:13px;fill:currentColor;flex-shrink:0;}
+
+/* pills */
+.stack{display:flex;flex-wrap:wrap;gap:6px;}
+.pill{font-family:var(--mono);font-size:11px;padding:3px 10px;border-radius:2px;border:1px solid;letter-spacing:0.04em;transition:transform 0.12s;}
+.pill:hover{transform:scale(1.06) rotate(-1deg);}
+.pill.sys{color:var(--acid);border-color:rgba(184,255,0,0.25);background:rgba(184,255,0,0.06);}
+.pill.hi{color:var(--hot2);border-color:rgba(255,45,120,0.25);background:rgba(255,45,120,0.06);}
+.pill.ml{color:var(--purple);border-color:rgba(192,132,252,0.25);background:rgba(192,132,252,0.06);}
+.pill.gen{color:var(--sky);border-color:rgba(125,211,252,0.25);background:rgba(125,211,252,0.06);}
+.pill.gold{color:var(--gold);border-color:rgba(251,191,36,0.25);background:rgba(251,191,36,0.06);}
+
+/* sections */
+section{padding:48px 0;}
+.sec-head{display:flex;align-items:center;gap:14px;margin-bottom:28px;}
+.sec-head h2{font-family:var(--syne);font-size:22px;font-weight:800;color:#fff;letter-spacing:-0.01em;}
+.sec-accent{font-family:var(--mono);font-size:11px;color:var(--hot);border:1px solid var(--hot);padding:2px 8px;border-radius:2px;letter-spacing:0.08em;}
+.sec-line{flex:1;height:1px;background:repeating-linear-gradient(90deg,var(--border) 0,var(--border) 4px,transparent 4px,transparent 10px);}
+
+/* cards */
+.card{background:var(--panel);border:1.5px solid var(--border);border-radius:4px;padding:22px 24px;margin-bottom:14px;position:relative;transition:transform 0.18s,border-color 0.18s,box-shadow 0.18s;}
+.card:hover{border-color:var(--hot);transform:translate(-3px,-3px);box-shadow:4px 4px 0 rgba(255,45,120,0.3);}
+.card::before{content:'';position:absolute;left:0;top:16px;bottom:16px;width:3px;background:var(--acid);border-radius:0 2px 2px 0;}
+.card-head{display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:8px;margin-bottom:5px;}
+.card-org{font-family:var(--syne);font-size:16px;font-weight:700;color:#fff;}
+.card-period{font-family:var(--mono);font-size:10.5px;color:var(--acid);border:1px solid rgba(184,255,0,0.3);padding:2px 9px;border-radius:2px;letter-spacing:0.06em;}
+.card-role{font-size:12.5px;color:var(--hot2);font-weight:500;margin-bottom:12px;letter-spacing:0.02em;}
+.card ul{list-style:none;}
+.card li{font-size:13.5px;color:var(--body);padding:3px 0 3px 18px;position:relative;line-height:1.65;}
+.card li::before{content:'>';position:absolute;left:0;color:var(--acid);font-family:var(--mono);font-size:12px;}
+.card-tags{display:flex;flex-wrap:wrap;gap:5px;margin-top:14px;}
+
+/* domain tabs */
+.domain-tabs{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:28px;}
+.dtab{font-family:var(--mono);font-size:11px;color:var(--muted);border:1px solid var(--border);background:var(--panel);padding:5px 14px;border-radius:2px;cursor:pointer;transition:all 0.15s;letter-spacing:0.05em;}
+.dtab:hover,.dtab.active{color:var(--hot);border-color:var(--hot);background:rgba(255,45,120,0.08);}
+
+/* project cards */
+.proj-domain{display:none;}
+.proj-domain.active{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:14px;}
+.proj{background:var(--panel);border:1.5px solid var(--border);border-radius:4px;padding:20px 22px;text-decoration:none;color:inherit;display:block;position:relative;transition:transform 0.18s,border-color 0.18s,box-shadow 0.18s;}
+.proj::after{content:'';position:absolute;bottom:0;right:0;width:40px;height:40px;border-top:1.5px solid var(--border);border-left:1.5px solid var(--border);pointer-events:none;}
+.proj:hover{border-color:var(--purple);transform:translate(-3px,-3px);box-shadow:4px 4px 0 rgba(192,132,252,0.3);}
+.proj-emoji{font-size:26px;margin-bottom:10px;display:block;filter:drop-shadow(0 0 8px rgba(255,45,120,0.4));}
+.proj-name{font-family:var(--syne);font-size:15px;font-weight:700;color:#fff;margin-bottom:7px;}
+.proj-desc{font-size:13px;color:var(--body);line-height:1.6;margin-bottom:12px;opacity:0.85;}
+
+/* research */
+.res-item{border:1.5px solid var(--border);border-radius:4px;padding:18px 22px;margin-bottom:12px;background:var(--panel);position:relative;transition:border-color 0.18s;}
+.res-item::before{content:'';position:absolute;left:0;top:16px;bottom:16px;width:3px;background:var(--purple);border-radius:0 2px 2px 0;}
+.res-item:hover{border-color:var(--purple);}
+.res-title{font-size:14px;font-weight:600;color:#fff;margin-bottom:4px;line-height:1.45;}
+.res-venue{font-family:var(--mono);font-size:10.5px;color:var(--purple);margin-bottom:8px;letter-spacing:0.04em;}
+.res-desc{font-size:13px;color:var(--body);line-height:1.55;opacity:0.8;}
+
+/* punk note */
+.punk-note{border:1.5px dashed var(--acid);border-radius:4px;padding:14px 20px;margin-top:12px;font-family:var(--mono);font-size:12.5px;color:var(--acid);letter-spacing:0.03em;position:relative;}
+.punk-note::before{content:'// note';position:absolute;top:-10px;left:12px;background:var(--ink);padding:0 6px;font-size:10px;color:var(--muted);}
+
+
+/* skills section */
+.skills-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 12px; }
+.skill-box { background: var(--panel); border: 1.5px solid var(--border); border-radius: 4px; padding: 16px 20px; position: relative; transition: border-color 0.18s; }
+.skill-box:hover { border-color: var(--hot); }
+.skill-box::before { content: ''; position: absolute; left: 0; top: 14px; bottom: 14px; width: 3px; border-radius: 0 2px 2px 0; }
+.skill-box.s { } .skill-box.s::before { background: var(--acid); }
+.skill-box.m::before { background: var(--purple); }
+.skill-box.g::before { background: var(--sky); }
+.skill-box.gold::before { background: var(--gold); }
+.skill-box.hi::before { background: var(--hot2); }
+.skill-box h4 { font-family: var(--mono); font-size: 10px; letter-spacing: 0.12em; text-transform: uppercase; margin-bottom: 10px; }
+.skill-box.s h4 { color: var(--acid); }
+.skill-box.m h4 { color: var(--purple); }
+.skill-box.g h4 { color: var(--sky); }
+.skill-box.gold h4 { color: var(--gold); }
+.skill-box.hi h4 { color: var(--hot2); }
+.skill-box p { font-size: 12.5px; color: var(--body); line-height: 1.7; opacity: 0.85; }
+
+/* lead cards */
+.lead-card{background:var(--panel);border:1.5px solid var(--border);border-radius:4px;padding:20px 24px;margin-bottom:12px;position:relative;transition:border-color 0.18s;}
+.lead-card::before{content:'';position:absolute;left:0;top:16px;bottom:16px;width:3px;background:var(--sky);border-radius:0 2px 2px 0;}
+.lead-card:hover{border-color:var(--sky);}
+.lead-card .card-org{color:var(--sky);}
+.lead-card .card-role{color:#93c5fd;}
+.lead-card li::before{color:var(--sky);}
+
+/* coursework grid */
+.cw-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px;}
+.cw-box{background:var(--panel);border:1px solid var(--border);border-radius:4px;padding:14px 16px;}
+.cw-box h4{font-family:var(--mono);font-size:10px;color:var(--hot);letter-spacing:0.1em;text-transform:uppercase;margin-bottom:8px;}
+.cw-box ul{list-style:none;}
+.cw-box li{font-size:12px;color:var(--body);padding:2px 0 2px 12px;position:relative;opacity:0.8;}
+.cw-box li::before{content:'*';position:absolute;left:0;color:var(--muted);font-family:var(--mono);}
+
+/* footer */
+footer{padding:48px 0 90px;position:relative;}
+.footer-inner{border-top:1px solid var(--border);padding-top:28px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:14px;}
+.footer-sig{font-family:var(--syne);font-size:18px;font-weight:800;color:var(--hot);}
+.footer-meta{font-family:var(--mono);font-size:11px;color:var(--muted);text-align:right;line-height:1.6;}
+.footer-meta a{color:var(--hot2);text-decoration:none;}
+.footer-meta a:hover{color:var(--hot);}
+
+.cur{display:inline-block;width:3px;height:0.85em;background:var(--hot);vertical-align:middle;margin-left:2px;animation:cur 1s step-end infinite;}
+@keyframes cur{0%,100%{opacity:1}50%{opacity:0}}
+
+@media(max-width:580px){
+  .proj-domain.active{grid-template-columns:1fr;}
+  header{padding:52px 0 40px;}
+  .footer-inner{flex-direction:column;align-items:flex-start;}
+}
+</style>
+</head>
+<body>
+
+<div class="floaties" id="floaties"></div>
+<div class="critter-lane">
+  <div class="critter" title="meow :3">🐱</div>
+  <div class="critter" title="ribbit">🐸</div>
+  <div class="critter" title="hi">🍄</div>
+  <div class="critter" title="nom">🌸</div>
+</div>
+
+<div class="wrap">
+
+<header>
+  <div class="ghost-name" aria-hidden="true">Sruthi</div>
+  <h1>Sruthi<span class="cur"></span></h1>
+  <span class="sub-name">Bala Gayatri Sruthi Manikonda · BITS Pilani Hyderabad · class of 2027</span>
+
+  <div class="about-wrap">
+    <div class="about-box">
+      <p>hi!! im Sruthi - final year dual degree student (M.Sc. Biology + B.E. Chemical Engineering) at BITS Pilani Hyderabad, somehow also a software engineer. i really cannot stay in one lane. systems programming, AI infrastructure, computational biology, NLP, supply chain analytics, electrochemistry - if it looked interesting, i tried it. thats how you end up writing kernel-level C daemons and running AlphaFold2 in the same semester.</p>
+      <p>big <em>FOSS</em> believer. software should be open, auditable, and built in public. actively looking for opportunities in <em>software engineering, backend, and systems</em> roles.</p>
+      <p>my CGPA wont wow you and i know that. but i hope my <em>work, my range, and my work ethic</em> speak louder than whatever i wasnt able to prove inside a classroom. ✦</p>
+    </div>
+  </div>
+
+  <div class="links">
+    <a href="https://github.com/teasru" target="_blank" rel="noopener">
+      <svg viewBox="0 0 24 24"><path d="M12 2C6.477 2 2 6.477 2 12c0 4.42 2.865 8.166 6.839 9.489.5.092.682-.217.682-.482 0-.237-.008-.866-.013-1.7-2.782.603-3.369-1.342-3.369-1.342-.454-1.155-1.11-1.462-1.11-1.462-.908-.62.069-.608.069-.608 1.003.07 1.531 1.03 1.531 1.03.892 1.529 2.341 1.087 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.11-4.555-4.943 0-1.091.39-1.984 1.029-2.683-.103-.253-.446-1.27.098-2.647 0 0 .84-.269 2.75 1.025A9.578 9.578 0 0112 6.836c.85.004 1.705.115 2.504.337 1.909-1.294 2.747-1.025 2.747-1.025.546 1.377.202 2.394.1 2.647.64.699 1.028 1.592 1.028 2.683 0 3.842-2.339 4.687-4.566 4.935.359.309.678.919.678 1.852 0 1.336-.012 2.415-.012 2.743 0 .267.18.578.688.48C19.138 20.161 22 16.416 22 12c0-5.523-4.477-10-10-10z"/></svg>
+      github
+    </a>
+    <a href="https://linkedin.com/in/YOUR_LINKEDIN" target="_blank" rel="noopener">
+      <svg viewBox="0 0 24 24"><path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433a2.062 2.062 0 01-2.063-2.065 2.064 2.064 0 112.063 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"/></svg>
+      linkedin
+    </a>
+    <a href="mailto:teasroo@proton.me">
+      <svg viewBox="0 0 24 24"><path d="M20 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 4l-8 5-8-5V6l8 5 8-5v2z"/></svg>
+      email
+    </a>
+  </div>
+
+  <div class="stack">
+    <span class="pill sys">C++</span><span class="pill sys">C</span><span class="pill sys">Python</span>
+    <span class="pill sys">Java</span><span class="pill sys">Go</span><span class="pill sys">Rust</span>
+    <span class="pill sys">SQL</span><span class="pill sys">R</span>
+    <span class="pill hi">mitmproxy</span><span class="pill hi">FastAPI</span><span class="pill hi">Flask</span>
+    <span class="pill hi">Spring Boot</span><span class="pill hi">Docker</span><span class="pill hi">Linux</span>
+    <span class="pill hi">epoll</span><span class="pill hi">SSE</span><span class="pill hi">WebSocket</span>
+    <span class="pill ml">PyTorch</span><span class="pill ml">XGBoost</span><span class="pill ml">BERT</span>
+    <span class="pill ml">AlphaFold2</span><span class="pill ml">OpenMM</span><span class="pill ml">LangChain</span>
+    <span class="pill gen">PostgreSQL</span><span class="pill gen">Redis</span><span class="pill gen">Next.js</span>
+    <span class="pill gold">Aspen Hysys</span><span class="pill gold">Ansys Fluent</span><span class="pill gold">OpenFOAM</span>
+  </div>
+</header>
+
+<!-- EXPERIENCE -->
+<section>
+  <div class="sec-head">
+    <h2>experience</h2>
+    <span class="sec-accent">↓ work</span>
+    <div class="sec-line"></div>
+  </div>
+
+  <div class="card">
+    <div class="card-head">
+      <div class="card-org">IronKlad.ai (ParadigmIT)</div>
+      <div class="card-period">Mar 2026 - present</div>
+    </div>
+    <div class="card-role">Development Intern - AI Guardrails Infrastructure</div>
+    <ul>
+      <li>core developer on an enterprise LLM access platform unifying OpenAI, Claude, Gemini, Perplexity, and OpenAI-compatible endpoints via MCP/A2A integrations with policy-controlled access</li>
+      <li>refactored a monolithic LLM proxy into a modular production architecture - provider-specific wrappers, request validation pipeline, file upload management, zero-regression provider onboarding</li>
+      <li>engineered a browser overlay injected via mitmproxy into ChatGPT, Gemini, Claude, and Perplexity - strips CSP headers and patches DOM in real time to surface policy violations to users</li>
+      <li>built a real-time guardrails monitoring dashboard (Flask + Jinja2 + JS) with SSE-based live log streaming, polling fallback, and Chart.js charts for violation categories, per-user stats, and guardrail engine usage</li>
+      <li>shipped a 1,670-line admin panel covering user/group/policy CRUD, LLM Guard scanner config, CPU/RAM/GPU health bars, DB-backed dynamic branding, RBAC, and HTTP-only cookie session management</li>
+      <li>built runtime classifiers for unsafe prompts and workflow violations; structured audit logging + PostgreSQL persistence for production reliability metrics</li>
+      <li>benchmarked 8+ enterprise LLM gateway products (LiteLLM, Portkey, Helicone, Kong AI, Lakera Guard, Prompt Security, Cloudflare, OpenRouter) and synthesised findings into a comparative analysis for roadmap decisions</li>
+    </ul>
+    <div class="card-tags">
+      <span class="pill sys">Python</span><span class="pill sys">C</span>
+      <span class="pill hi">mitmproxy</span><span class="pill hi">Flask</span><span class="pill hi">SSE</span>
+      <span class="pill hi">Docker</span><span class="pill gen">PostgreSQL</span><span class="pill ml">LangChain</span>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-head">
+      <div class="card-org">Swecha-Telangana</div>
+      <div class="card-period">May 2024 - Jul 2024</div>
+    </div>
+    <div class="card-role">Technical Intern - Telugu AI Assistant</div>
+    <ul>
+      <li>built the full FastSpeech2-MFA Telugu TTS pipeline from scratch (IIT Madras) - configured Python 3.7 conda env, installed PyTorch/espnet/pyworld/indic-num2words, fixed UTF-8 decode errors in inference scripts</li>
+      <li>benchmarked 15+ Telugu ASR models (Bhashini-ULCA, Wave2Vec, DeepSpeech, Whisper, AI4Bharat, VOSK, Coqui, Vakyansh) across HuggingFace and GitHub; navigated rate limits, paid API barriers, and NeMo/Python compatibility issues</li>
+      <li>built FFmpeg format-conversion and amplitude-based 30s audio chunking pipeline for Swecha's transcription API</li>
+      <li>built LangChain agents with Streamlit for real-time weather forecasting (OpenWeatherMap) and crop disease detection (Gemini Vision API); deployed for agricultural workers across Telangana</li>
+    </ul>
+    <div class="card-tags">
+      <span class="pill sys">Python</span><span class="pill ml">FastSpeech2</span>
+      <span class="pill ml">Whisper</span><span class="pill ml">LangChain</span>
+      <span class="pill hi">FFmpeg</span><span class="pill hi">Open Source</span>
+    </div>
+  </div>
+</section>
+
+<!-- PROJECTS -->
+<section>
+  <div class="sec-head">
+    <h2>projects</h2>
+    <span class="sec-accent">↓ built</span>
+    <div class="sec-line"></div>
+  </div>
+
+  <div class="domain-tabs">
+    <div class="dtab active" onclick="showDomain('systems')">systems & backend</div>
+    <div class="dtab" onclick="showDomain('ml')">ML & AI</div>
+    <div class="dtab" onclick="showDomain('data')">data & analytics</div>
+    <div class="dtab" onclick="showDomain('bio')">bioinformatics</div>
+    <div class="dtab" onclick="showDomain('chem')">chem engineering</div>
+  </div>
+
+  <!-- SYSTEMS -->
+  <div class="proj-domain active" id="domain-systems">
+
+    <a class="proj" href="https://github.com/teasru/shimport" target="_blank" rel="noopener">
+            <div class="proj-name">shimport</div>
+      <div class="proj-desc">open-source Python library for transparent cross-interpreter package loading via subprocess RPC. RemoteProxy with LRU session pooling, batch RPC (2.5x faster than sequential), async sessions, and sandboxed trusted=False mode. wire protocol handles NumPy arrays, DataFrames, and arbitrary remote handles. 98 tests, CI via GitHub Actions, PyPI release pending.</div>
+      <div class="card-tags"><span class="pill sys">Python</span><span class="pill hi">RPC</span><span class="pill hi">async</span><span class="pill gen">PyPI</span><span class="pill hi">GitHub Actions</span></div>
+    </a>
+
+    <a class="proj" href="https://github.com/teasru/sider" target="_blank" rel="noopener">
+            <div class="proj-name">Sider</div>
+      <div class="proj-desc">Redis-compatible in-memory key-value store in C++ with a TCP server, epoll-based event loop per worker, and a dedicated acceptor thread. sharded concurrent hashmap (16 shards, shared_mutex) for parallel reads and writes. AOF persistence with configurable fsync, LRU eviction, Pub/Sub messaging.</div>
+      <div class="card-tags"><span class="pill sys">C++</span><span class="pill hi">epoll</span><span class="pill hi">RESP</span><span class="pill gen">TCP</span></div>
+    </a>
+
+    <a class="proj" href="https://github.com/teasru/aegis" target="_blank" rel="noopener">
+            <div class="proj-name">Aegis</div>
+      <div class="proj-desc">lock-free concurrent data structures in C++. Treiber-style lock-free stack with ABA-safe tagged pointers and hazard pointer memory reclamation - 2x throughput vs mutex under contention. multithreaded benchmark harness measuring scalability and CAS retry behaviour.</div>
+      <div class="card-tags"><span class="pill sys">C++</span><span class="pill hi">CAS</span><span class="pill hi">hazard pointers</span><span class="pill hi">lock-free</span></div>
+    </a>
+
+    <a class="proj" href="https://github.com/teasru/quickstock" target="_blank" rel="noopener">
+            <div class="proj-name">QuickStock</div>
+      <div class="proj-desc">full-stack inventory and order management system. REST APIs in Java (Spring Boot + PostgreSQL) for inventory tracking, multi-item order management, automatic stock deduction, live WebSocket notifications via STOMP/SockJS. real-time KPI dashboards for inventory turnover and order status. deployed on Railway + Vercel.</div>
+      <div class="card-tags"><span class="pill sys">Java</span><span class="pill hi">Spring Boot</span><span class="pill gen">PostgreSQL</span><span class="pill hi">WebSocket</span><span class="pill gen">React</span></div>
+    </a>
+
+    <a class="proj" href="https://github.com/teasru/endpoint-guardian" target="_blank" rel="noopener">
+            <div class="proj-name">EndpointGuardian</div>
+      <div class="proj-desc">enterprise endpoint management daemon in C - USB/Bluetooth device access control and process visibility via kernel APIs. built as a learning reference and scaffold for IronKlad's device compliance system.</div>
+      <div class="card-tags"><span class="pill sys">C</span><span class="pill hi">kernel APIs</span><span class="pill hi">Linux</span></div>
+    </a>
+
+    <a class="proj" href="https://github.com/teasru/dsa-handbook" target="_blank" rel="noopener">
+            <div class="proj-name">Terminal Grimoire</div>
+      <div class="proj-desc">open-source DSA and CP reference handbook built in Next.js 14 with a terminal aesthetic. my personal competitive programming brain dump - graph algorithms, DP patterns, segment trees, all of it.</div>
+      <div class="card-tags"><span class="pill gen">Next.js</span><span class="pill sys">CP</span><span class="pill hi">Open Source</span></div>
+    </a>
+
+  </div>
+
+  <!-- ML -->
+  <div class="proj-domain" id="domain-ml">
+
+    <a class="proj" href="https://github.com/teasru" target="_blank" rel="noopener">
+            <div class="proj-name">ASR for Air Traffic Control</div>
+      <div class="proj-desc">fine-tuned DeepSpeech and Whisper on the ATCO2-ASR-ATCOSIM corpus (10 hours of accented ATC audio). replaced MFCC with log-Mel spectrograms. got WER from 88% (DeepSpeech baseline) down to 37.16% using domain-adapted Whisper. benchmarked against Whisper-ATC with full WER and confusion analysis.</div>
+      <div class="card-tags"><span class="pill ml">Whisper</span><span class="pill ml">DeepSpeech</span><span class="pill sys">Python</span><span class="pill ml">log-Mel</span></div>
+    </a>
+
+    <a class="proj" href="https://github.com/teasru" target="_blank" rel="noopener">
+            <div class="proj-name">Conditional Face Generation</div>
+      <div class="proj-desc">implemented VAE, GAN, Conditional GAN, and Diffusion models for class-specific face synthesis in PyTorch. reproduced DDGM using Product-of-Experts energy formulation with hinge-margin loss and minibatch diversity penalties.</div>
+      <div class="card-tags"><span class="pill ml">PyTorch</span><span class="pill ml">GAN</span><span class="pill ml">VAE</span><span class="pill ml">Diffusion</span></div>
+    </a>
+
+    <a class="proj" href="https://github.com/teasru" target="_blank" rel="noopener">
+            <div class="proj-name">Open Information Extraction (BERT)</div>
+      <div class="proj-desc">fine-tuned BertForTokenClassification to extract structured (Subject, Relation, Object, Time, Location) tuples from text. multi-tuple extraction by resetting triplet state on each complete extraction. CaRB-evaluated at F1: 0.4042 - error analysis showed BERT reliably finds relation phrases but struggles to scope argument boundaries in complex sentences (53.6% of errors).</div>
+      <div class="card-tags"><span class="pill ml">BERT</span><span class="pill ml">PyTorch</span><span class="pill sys">Python</span><span class="pill gen">NLP</span></div>
+    </a>
+
+    <a class="proj" href="https://github.com/teasru" target="_blank" rel="noopener">
+            <div class="proj-name">Word2Vec from Scratch</div>
+      <div class="proj-desc">implemented Skip-Gram (Softmax + Negative Sampling) and CBOW from scratch in NumPy. trained on WikiText-20 with sliding windows of 2, 3, and 5. found larger windows consistently improved Skip-Gram MRR but degraded CBOW - averaging over more context diffuses embedding specificity. negative sampling beat full softmax across all window sizes.</div>
+      <div class="card-tags"><span class="pill sys">Python</span><span class="pill ml">NumPy</span><span class="pill gen">NLP</span><span class="pill ml">embeddings</span></div>
+    </a>
+
+  </div>
+
+  <!-- DATA -->
+  <div class="proj-domain" id="domain-data">
+
+    <a class="proj" href="https://github.com/teasru" target="_blank" rel="noopener">
+            <div class="proj-name">Pharma Supply Chain Planner</div>
+      <div class="proj-desc">end-to-end demand forecasting pipeline using Facebook Prophet for 3 critical pharma products (N02BE: 63K units/year, N05B: 19K, R03: 12K). MAE of 11.1 on the highest-volume product across 49-fold cross-validation. computed Safety Stock, EOQ (range 819 to 1,908 units), and Reorder Point at 95% service level. supplier risk scoring across 3 global markets. Plotly dashboard flagged R03 as MEDIUM-risk with up to 175 expected stockout days/year.</div>
+      <div class="card-tags"><span class="pill ml">Prophet</span><span class="pill sys">Python</span><span class="pill gen">Plotly</span><span class="pill gold">supply chain</span></div>
+    </a>
+
+    <a class="proj" href="https://github.com/teasru" target="_blank" rel="noopener">
+            <div class="proj-name">Quick Commerce Last-Mile Optimisation</div>
+      <div class="proj-desc">built a quick commerce delivery simulation modelling dark stores, rider utilisation, congestion, and SLA constraints. XGBoost ETA model at 2.21 min MAE (10.5% MAPE, R2 0.71) for dispatch planning. batching simulator identified a policy improving orders/rider/hour by 11% and reducing cost/order by 7.3% while maintaining 88.7% SLA compliance.</div>
+      <div class="card-tags"><span class="pill ml">XGBoost</span><span class="pill sys">Python</span><span class="pill gen">simulation</span><span class="pill gold">last-mile</span></div>
+    </a>
+
+  </div>
+
+  <!-- BIO -->
+  <div class="proj-domain" id="domain-bio">
+
+    <a class="proj" href="https://github.com/teasru" target="_blank" rel="noopener">
+            <div class="proj-name">SPT16-H2A-H2B Structural Analysis</div>
+      <div class="proj-desc">assembled full-length SPT16 from three PDB domains (5E5B, 4Z2N, 8I17) via PyMOL scripting; validated against UniProt Q9Y5B9 via T-Coffee (score 997/1000). predicted 3D structure via AlphaFold2, energy-minimised with OpenMM (AMBER14 + TIP3P), docked against H2A-H2B via ClusPro. E56K/E56Q mutant complexes modelled - E56K showed markedly disrupted interface consistent with acidic patch electrostatic dependence. mapped 5 clinical SPT16 mutations to functional domains.</div>
+      <div class="card-tags"><span class="pill ml">AlphaFold2</span><span class="pill ml">OpenMM</span><span class="pill ml">ClusPro</span><span class="pill ml">PyMOL</span></div>
+    </a>
+
+    <a class="proj" href="https://github.com/teasru" target="_blank" rel="noopener">
+            <div class="proj-name">ML-Based COVID-19 Prediction (Publication Pending)</div>
+      <div class="proj-desc">manually digitised ~5,800 CBC records from ESI Hospital; merged RT-PCR results with pathology data to build a labelled dataset of 375 records. XGBoost + SMOTE + SelectKBest (k=12 features): 98.3% internal validation accuracy (AUC ~0.98). robustness-tested via instantial variation (100 Gaussian-perturbed versions/sample) - 96.17% accuracy retained. validated on Italian and Brazilian external cohorts with KS-statistic demographic drift analysis.</div>
+      <div class="card-tags"><span class="pill ml">XGBoost</span><span class="pill ml">SMOTE</span><span class="pill sys">Python</span><span class="pill gen">publication pending</span></div>
+    </a>
+
+    <a class="proj" href="https://github.com/teasru" target="_blank" rel="noopener">
+            <div class="proj-name">PTM Analysis of Glutamine Residues</div>
+      <div class="proj-desc">queried UniProt for glutamine-modified proteins; cleaned 500+ records; generated modification frequency tables (deamidation, glutarylation, polyglycylation). automated FASTA retrieval and extracted 15-residue centred subsequences around modification sites for HMGB1, Osteopontin, and GluA2 using BioPython.</div>
+      <div class="card-tags"><span class="pill ml">BioPython</span><span class="pill sys">Python</span><span class="pill gen">UniProt</span></div>
+    </a>
+
+  </div>
+
+  <!-- CHEM -->
+  <div class="proj-domain" id="domain-chem">
+
+    <a class="proj" href="#" target="_blank" rel="noopener">
+            <div class="proj-name">rGO-PANI/MWCNT Electrodes for Enzymatic Fuel Cells</div>
+      <div class="proj-desc">fabricated composite electrodes on pencil graphite substrates using rGO, PANI, and MWCNTs to enhance electroactive surface area for biofuel cell applications. deposited PANI via electrochemical polymerisation using cyclic voltammetry (aniline in H2SO4, potential swept -0.2V to +0.8V vs Ag/AgCl). characterised performance via CV across multiple scan rates - assessed redox kinetics, capacitive behaviour, and diffusion-limited vs surface-confined charge transfer. MWCNT improved conductivity and mechanical stability vs rGO-PANI-only and bare controls.</div>
+      <div class="card-tags"><span class="pill gold">cyclic voltammetry</span><span class="pill gold">rGO</span><span class="pill gold">PANI</span><span class="pill gold">MWCNT</span><span class="pill gold">biofuel cells</span></div>
+    </a>
+
+  </div>
+</section>
+
+<!-- EDUCATION -->
+<section>
+  <div class="sec-head">
+    <h2>education</h2>
+    <span class="sec-accent">↓ studied</span>
+    <div class="sec-line"></div>
+  </div>
+  <div class="card" style="margin-bottom:20px;">
+    <div class="card-head">
+      <div class="card-org">BITS Pilani, Hyderabad Campus</div>
+      <div class="card-period">2022 - 2027</div>
+    </div>
+    <div class="card-role">M.Sc. (Hons.) Biological Sciences + B.E. (Hons.) Chemical Engineering</div>
+    <div class="cw-grid" style="margin-top:12px;">
+      <div class="cw-box">
+        <h4>systems / CS</h4>
+        <ul>
+          <li>Data Structures & Algorithms</li>
+          <li>Operating Systems</li>
+          <li>Database Management Systems</li>
+          <li>Computer Programming</li>
+          <li>Object-Oriented Programming</li>
+        </ul>
+      </div>
+      <div class="cw-box">
+        <h4>ML / stats / bio</h4>
+        <ul>
+          <li>Machine Learning</li>
+          <li>Generative AI</li>
+          <li>Natural Language Processing</li>
+          <li>Bioinformatics</li>
+          <li>Probability & Statistics</li>
+          <li>Data Mining</li>
+          <li>Proteomics / Genetics</li>
+        </ul>
+      </div>
+      <div class="cw-box">
+        <h4>chemical engineering</h4>
+        <ul>
+          <li>Supply Chain Management</li>
+          <li>Chemical Process Optimisation</li>
+          <li>Process Design Principles</li>
+          <li>Optimization</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- LEADERSHIP -->
+<section>
+  <div class="sec-head">
+    <h2>beyond code</h2>
+    <span class="sec-accent">↓ ran things</span>
+    <div class="sec-line"></div>
+  </div>
+
+  <div class="lead-card">
+    <div class="card-head">
+      <div class="card-org">ACMW - BITS Pilani Hyderabad</div>
+      <div class="card-period" style="font-family:var(--mono);font-size:10.5px;color:var(--sky);border:1px solid rgba(125,211,252,0.3);padding:2px 9px;border-radius:2px;">2023 - present</div>
+    </div>
+    <div class="card-role">ML Mentor</div>
+  </div>
+
+  <div class="lead-card">
+    <div class="card-head">
+      <div class="card-org">Synapsis - BITS Pilani Hyderabad</div>
+      <div class="card-period" style="font-family:var(--mono);font-size:10.5px;color:var(--sky);border:1px solid rgba(125,211,252,0.3);padding:2px 9px;border-radius:2px;">2023 - present</div>
+    </div>
+    <div class="card-role">Tech Head</div>
+  </div>
+
+  <div class="lead-card">
+    <div class="card-head">
+      <div class="card-org">Esports Club - BITS Pilani Hyderabad</div>
+      <div class="card-period" style="font-family:var(--mono);font-size:10.5px;color:var(--sky);border:1px solid rgba(125,211,252,0.3);padding:2px 9px;border-radius:2px;">2023 - present</div>
+    </div>
+    <div class="card-role">Joint Secretary</div>
+  </div>
+
+  <div class="punk-note">domains are fake. curiosity isnt.</div>
+</section>
+
+<footer>
+  <div class="footer-inner">
+    <div class="footer-sig">sruthi ♡</div>
+    <div class="footer-meta">
+      <a href="mailto:teasroo@proton.me">teasroo@proton.me</a><br>
+      Hyderabad · 2026
+    </div>
+  </div>
+</footer>
+
+</div>
+
+<script>
+// floaties
+const symbols=['✦','✧','⋆','·','✿','♡','⚡','✺','◈'];
+const colors=['#ff2d78','#b8ff00','#c084fc','#7dd3fc','#fbbf24'];
+const floaties=document.getElementById('floaties');
+for(let i=0;i<18;i++){
+  const el=document.createElement('div');
+  el.className='bit';
+  el.textContent=symbols[Math.floor(Math.random()*symbols.length)];
+  el.style.left=(Math.random()*96)+'vw';
+  el.style.top=(Math.random()*90)+'vh';
+  el.style.color=colors[Math.floor(Math.random()*colors.length)];
+  el.style.animationDuration=(3+Math.random()*4)+'s';
+  el.style.animationDelay=(-Math.random()*5)+'s';
+  el.style.fontSize=(10+Math.random()*10)+'px';
+  floaties.appendChild(el);
+}
+
+// critter click
+document.querySelectorAll('.critter').forEach(c=>{
+  c.addEventListener('click',()=>{
+    c.style.transform='scale(1.4)';
+    setTimeout(()=>c.style.transform='',300);
+  });
+});
+
+// domain tabs
+function showDomain(name){
+  document.querySelectorAll('.proj-domain').forEach(d=>d.classList.remove('active'));
+  document.querySelectorAll('.dtab').forEach(t=>t.classList.remove('active'));
+  document.getElementById('domain-'+name).classList.add('active');
+  event.target.classList.add('active');
+}
+
+// lead card list items fix
+document.querySelectorAll('.lead-card ul li').forEach(li=>{
+  li.style.cssText='font-size:13.5px;color:var(--body);padding:3px 0 3px 18px;position:relative;line-height:1.65;';
+  const before=document.createElement('span');
+  before.textContent='>';
+  before.style.cssText='position:absolute;left:0;color:#7dd3fc;font-family:var(--mono);font-size:12px;';
+  li.style.position='relative';
+  li.prepend(before);
+});
+</script>
+</body>
+</html>
